@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: motion-comic:latest
+    container_name: motion-comic-app
+    command: npm run start
+    environment:
+      PORT: "3000"
+      DATA_DIR: /app/data
+      DB_PATH: /app/data/app.db
+      UPLOAD_DIR: /app/data/uploads
+      EXPORT_DIR: /app/data/exports
+      TEMP_DIR: /app/data/tmp
+    ports:
+      - "3000:3000"
+    volumes:
+      - motion_comic_data:/app/data
+    restart: unless-stopped
+
+  worker:
+    image: motion-comic:latest
+    container_name: motion-comic-worker
+    command: npm run worker:start
+    environment:
+      DATA_DIR: /app/data
+      DB_PATH: /app/data/app.db
+      UPLOAD_DIR: /app/data/uploads
+      EXPORT_DIR: /app/data/exports
+      TEMP_DIR: /app/data/tmp
+      WORKER_INTERVAL_MS: "3000"
+    volumes:
+      - motion_comic_data:/app/data
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  motion_comic_data:
